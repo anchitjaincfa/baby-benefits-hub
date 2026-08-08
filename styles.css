@@ -198,6 +198,14 @@ button.ghost { background: #fff; border: 1px solid var(--line); color: #163255; 
   font-weight: 800;
 }
 
+.item .action-button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-size: 16px;
+  text-align: left;
+}
+
 .done-row { display: flex; gap: 8px; align-items: center; color: #26456b; }
 
 .timeline { display: grid; gap: 10px; }
