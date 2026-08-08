@@ -110,7 +110,7 @@ const BENEFIT_PROGRAMS = [
     deadline: ({ dueDate }) => addDays(dueDate, 42),
     canClaim: () => true,
     action: 'Add reminder',
-    actionUrl: '#',
+    actionUrl: null,
   },
 ];
 
@@ -123,7 +123,7 @@ const DEALS = [
     value: 50,
     location: 'National',
     description: 'Starter pack for first 2 months with subscription lock-in discounts.',
-    url: 'https://www.example.com/diaper-deal',
+    url: 'https://www.huggies.com/en-us/coupons',
   },
   {
     id: 'd2',
@@ -133,7 +133,7 @@ const DEALS = [
     value: 120,
     location: 'National',
     description: 'Resell and trade registry extras to reduce duplicate spending.',
-    url: 'https://www.example.com/registry',
+    url: 'https://www.facebook.com/marketplace/',
   },
   {
     id: 'd3',
@@ -143,7 +143,7 @@ const DEALS = [
     value: 40,
     location: 'California',
     description: 'Reduced co-pay for pediatric checkups when paired with insurance validation.',
-    url: 'https://www.example.com/pediatric',
+    url: 'https://www.healthcare.gov/medicaid-chip/',
   },
   {
     id: 'd4',
@@ -153,7 +153,7 @@ const DEALS = [
     value: 180,
     location: 'Massachusetts',
     description: 'Certified used gear with return option and extended manufacturer support.',
-    url: 'https://www.example.com/gear',
+    url: 'https://www.cpsc.gov/Recalls',
   },
   {
     id: 'd5',
@@ -163,7 +163,7 @@ const DEALS = [
     value: 75,
     location: 'Nationwide',
     description: 'Family-first account with no-hidden-fee benefits and auto-saving buckets.',
-    url: 'https://www.example.com/finance',
+    url: 'https://www.consumerfinance.gov/consumer-tools/bank-accounts/',
   },
   {
     id: 'd6',
@@ -173,7 +173,7 @@ const DEALS = [
     value: 30,
     location: 'Nationwide',
     description: 'Stack with recurring purchase coupons in first 90 days.',
-    url: 'https://www.example.com/formula',
+    url: 'https://www.enfamil.com/',
   },
   {
     id: 'd7',
@@ -183,21 +183,9 @@ const DEALS = [
     value: 60,
     location: 'Texas',
     description: 'Prevent costly recalls and ensure safe fit in one appointment.',
-    url: 'https://www.example.com/carseat',
+    url: 'https://www.nhtsa.gov/vehicle-safety/car-seats-and-booster-seats',
   },
 ];
-
-const zipToStateMap = {
-  1: 'New York',
-  2: 'Massachusetts',
-  3: 'New York',
-  4: 'Florida',
-  5: 'Connecticut',
-  6: 'Texas',
-  7: 'California',
-  8: 'California',
-  9: 'Colorado',
-};
 
 const stateZipPrefixes = {
   'California': ['90', '91', '92', '93', '94', '95'],
@@ -223,7 +211,6 @@ const stateSpecificServices = {
     California: true,
     Texas: true,
     Massachusetts: true,
-    NewYork: true,
     'New York': true,
     Connecticut: true,
     Colorado: false,
@@ -232,6 +219,7 @@ const stateSpecificServices = {
 
 const form = document.getElementById('onboardingForm');
 const zipStateLabel = document.getElementById('zipStateLabel');
+const saveStatus = document.getElementById('saveStatus');
 const resultSection = document.getElementById('resultSection');
 const welcomeTitle = document.getElementById('welcomeTitle');
 const totalPotentialEl = document.getElementById('totalPotential');
@@ -247,20 +235,23 @@ const dealsList = document.getElementById('dealsList');
 
 let profile = null;
 let activeBenefits = [];
-let checkedBenefits = new Set(JSON.parse(localStorage.getItem('checkedBenefits') || '[]'));
+let checkedBenefits = new Set(readStoredIds());
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const dueDateValue = document.getElementById('dueDate').value;
   const zipValue = document.getElementById('zip').value.trim();
+  const dueDate = parseDateValue(dueDateValue);
+  const zipCode = zipValue.replace(/\D/g, '').slice(0, 5);
 
-  if (!dueDateValue) {
+  if (!dueDate || zipCode.length !== 5) {
+    zipStateLabel.textContent = 'Enter a valid due date and 5-digit ZIP code to build your map.';
     return;
   }
 
   profile = {
-    dueDate: new Date(dueDateValue),
-    zipCode: zipValue.slice(0, 5),
+    dueDate,
+    zipCode,
     income: parseInt(document.getElementById('income').value, 10),
     household: parseInt(document.getElementById('household').value, 10),
     language: document.getElementById('language').value,
@@ -284,6 +275,11 @@ document.getElementById('reset').addEventListener('click', () => {
   benefitList.innerHTML = '';
   timelineEl.innerHTML = '';
   dealsList.innerHTML = '';
+  filterText.value = '';
+  filterCategory.value = 'all';
+  dealSearch.value = '';
+  dealCategory.value = 'all';
+  saveStatus.textContent = '';
   activeBenefits = [];
   checkedBenefits = new Set();
   localStorage.removeItem('checkedBenefits');
@@ -292,10 +288,8 @@ document.getElementById('reset').addEventListener('click', () => {
 });
 
 document.getElementById('saveChecklist').addEventListener('click', () => {
-  localStorage.setItem('checkedBenefits', JSON.stringify([...checkedBenefits]));
-  localStorage.setItem('parentProfile', JSON.stringify(profile));
-  localStorage.setItem('parentBenefits', JSON.stringify(activeBenefits.map((item) => item.id)));
-  alert('Checklist saved in this browser for next visit.');
+  const saved = persistChecklist();
+  saveStatus.textContent = saved ? 'Checklist saved in this browser for next visit.' : 'Could not save in this browser. Check storage permissions.';
 });
 
 document.getElementById('printReport').addEventListener('click', () => {
@@ -307,18 +301,24 @@ document.getElementById('printReport').addEventListener('click', () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = 'baby-benefits-plan.txt';
+  document.body.appendChild(link);
   link.click();
-  URL.revokeObjectURL(link.href);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 0);
 });
 
 function generateResult(nextProfile) {
-  const stateText = nextProfile.state ? `Mapped to ${nextProfile.state}.` : 'Could not map ZIP to a supported state; using national list only.';
+  const normalizedProfile = normalizeProfile(nextProfile);
+  if (!normalizedProfile) return;
+
+  profile = normalizedProfile;
+  const stateText = profile.state ? `Mapped to ${profile.state}.` : 'Could not map ZIP to a supported state; using national list only.';
   zipStateLabel.textContent = `State hint: ${stateText}`;
 
-  welcomeTitle.textContent = `Map for ${formatDate(nextProfile.dueDate)} baby and ${nextProfile.zipCode}`;
+  welcomeTitle.textContent = `Map for ${formatDate(profile.dueDate)} baby and ${profile.zipCode}`;
 
   activeBenefits = BENEFIT_PROGRAMS
-    .map((program) => evaluateProgram(program, nextProfile))
+    .map((program) => evaluateProgram(program, profile))
     .filter(Boolean)
     .sort((a, b) => a.deadlineAt - b.deadlineAt);
 
@@ -326,7 +326,7 @@ function generateResult(nextProfile) {
 
   resultSection.classList.remove('hidden');
   renderBenefits();
-  renderTimeline(nextProfile);
+  renderTimeline(profile);
   renderDeals();
 }
 
@@ -386,7 +386,9 @@ function renderBenefits() {
               <input type="checkbox" ${checked ? 'checked' : ''} data-id="${item.id}" class="mark" />
               Mark as claimed/started
             </label>
-            <a class="cta" href="${item.actionUrl}" target="_blank" rel="noreferrer">${item.action} →</a>
+            ${item.actionUrl
+              ? `<a class="cta" href="${item.actionUrl}" target="_blank" rel="noopener noreferrer">${item.action} →</a>`
+              : `<button type="button" class="cta action-button" data-reminder="${item.id}">${item.action} →</button>`}
           </article>
         `;
       })
@@ -397,7 +399,17 @@ function renderBenefits() {
         const id = e.target.getAttribute('data-id');
         if (e.target.checked) checkedBenefits.add(id);
         else checkedBenefits.delete(id);
+        persistChecklist();
         updateMetrics();
+      });
+    });
+
+    benefitList.querySelectorAll('[data-reminder]').forEach((el) => {
+      el.addEventListener('click', () => {
+        checkedBenefits.add(el.getAttribute('data-reminder'));
+        persistChecklist();
+        renderBenefits();
+        saveStatus.textContent = 'Reminder added to your tracked checklist.';
       });
     });
   }
@@ -478,26 +490,24 @@ function renderDeals() {
     return matchCategory && matchQuery;
   });
 
-  dealsList.innerHTML = filtered
-    .map(
+  dealsList.innerHTML = filtered.length
+    ? filtered.map(
       (deal) => `
       <article class="deal item">
         <span class="kind">${deal.category.toUpperCase()} · ${deal.location}</span>
         <h3>${deal.title}</h3>
         <p class="meta">Savings: ${formatCurrency(deal.value)}</p>
         <p>${deal.description}</p>
-        <a class="cta" href="${deal.url}" target="_blank" rel="noreferrer">${deal.cta} →</a>
+        <a class="cta" href="${deal.url}" target="_blank" rel="noopener noreferrer">${deal.cta} →</a>
       </article>
     `
-    )
-    .join('');
+    ).join('')
+    : '<p class="muted">No deals match this search. Try another category or search term.</p>';
 }
 
 function resolveState(zip = '') {
   const trimmed = zip.replace(/\D/g, '').slice(0, 2);
   if (trimmed.length < 2) return '';
-
-  if (zipToStateMap[trimmed[0]]) return zipToStateMap[trimmed[0]];
 
   for (const [state, prefixes] of Object.entries(stateZipPrefixes)) {
     if (prefixes.includes(trimmed)) return state;
@@ -520,8 +530,63 @@ function addDays(date, days) {
 }
 
 function formatDate(value) {
-  const dt = value instanceof Date ? value : new Date(value);
+  const dt = parseDateValue(value);
+  if (!dt) return 'Date unavailable';
   return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function parseDateValue(value) {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : new Date(value.getFullYear(), value.getMonth(), value.getDate());
+  }
+
+  if (typeof value === 'string') {
+    const dateOnly = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (dateOnly) return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
+  }
+
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+}
+
+function normalizeProfile(raw) {
+  if (!raw) return null;
+  const dueDate = parseDateValue(raw.dueDate);
+  const zipCode = String(raw.zipCode || '').replace(/\D/g, '').slice(0, 5);
+  if (!dueDate || zipCode.length !== 5) return null;
+
+  return {
+    dueDate,
+    zipCode,
+    income: Number(raw.income) || 65000,
+    household: Number(raw.household) || 2,
+    language: raw.language || 'en',
+    state: resolveState(zipCode),
+  };
+}
+
+function readStorageJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function readStoredIds() {
+  const stored = readStorageJson('checkedBenefits', []);
+  return Array.isArray(stored) ? stored.filter((id) => typeof id === 'string') : [];
+}
+
+function persistChecklist() {
+  try {
+    localStorage.setItem('checkedBenefits', JSON.stringify([...checkedBenefits]));
+    if (profile) localStorage.setItem('parentProfile', JSON.stringify(profile));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function formatCurrency(value) {
@@ -533,18 +598,18 @@ function formatCurrency(value) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  const persistedProfile = localStorage.getItem('parentProfile');
-  const persistedBenefits = localStorage.getItem('parentBenefits');
+  const persistedProfile = readStorageJson('parentProfile', null);
 
   if (persistedProfile) {
     try {
-      const parsed = JSON.parse(persistedProfile);
-      document.getElementById('dueDate').value = new Date(parsed.dueDate).toISOString().slice(0, 10);
-      document.getElementById('zip').value = parsed.zipCode || '';
+      const parsed = normalizeProfile(persistedProfile);
+      if (!parsed) throw new Error('Saved profile is incomplete.');
+      document.getElementById('dueDate').value = `${parsed.dueDate.getFullYear()}-${String(parsed.dueDate.getMonth() + 1).padStart(2, '0')}-${String(parsed.dueDate.getDate()).padStart(2, '0')}`;
+      document.getElementById('zip').value = parsed.zipCode;
       document.getElementById('income').value = parsed.income;
       document.getElementById('household').value = parsed.household;
       document.getElementById('language').value = parsed.language;
-      if (persistedBenefits) checkedBenefits = new Set(JSON.parse(persistedBenefits));
+      checkedBenefits = new Set(readStoredIds());
       generateResult(parsed);
     } catch {
       localStorage.removeItem('parentProfile');
