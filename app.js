@@ -214,13 +214,19 @@ const stateSpecificServices = {
     California: true,
     Texas: true,
     Florida: true,
-    NewYork: false,
+    'New York': false,
+    Massachusetts: false,
+    Colorado: false,
+    Connecticut: false,
   },
   hospitalKit: {
     California: true,
     Texas: true,
     Massachusetts: true,
     NewYork: true,
+    'New York': true,
+    Connecticut: true,
+    Colorado: false,
   },
 };
 
