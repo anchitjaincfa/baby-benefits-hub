@@ -36,7 +36,7 @@
             </label>
             <label>
               <span>ZIP code</span>
-              <input id="zip" type="text" inputmode="numeric" maxlength="10" placeholder="94107" required />
+              <input id="zip" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="94107" autocomplete="postal-code" required />
             </label>
             <label>
               <span>Household income (annual, USD)</span>
@@ -65,7 +65,7 @@
             </label>
             <button type="submit">Generate my benefit plan</button>
           </form>
-          <p id="zipStateLabel" class="helper"></p>
+            <p id="zipStateLabel" class="helper" role="status"></p>
         </section>
 
         <section id="resultSection" class="hidden">
@@ -80,6 +80,7 @@
               <button id="printReport" class="ghost">Export plan</button>
             </div>
           </div>
+          <p id="saveStatus" class="helper" role="status" aria-live="polite"></p>
 
           <section class="metrics fade-up delay-2">
             <article>
@@ -126,15 +127,21 @@
             <p class="muted">National + state deals are merged into one list so you can apply once and save fast.</p>
 
             <div class="filters">
-              <input id="dealSearch" type="search" placeholder="Search deal name or brand" />
-              <select id="dealCategory">
-                <option value="all" selected>All deals</option>
-                <option value="diapers">Diapers</option>
-                <option value="health">Health & nutrition</option>
-                <option value="gear">Gear</option>
-                <option value="finance">Finance</option>
-                <option value="services">Services</option>
-              </select>
+              <label>
+                <span>Search deals</span>
+                <input id="dealSearch" type="search" placeholder="Search deal name or brand" />
+              </label>
+              <label>
+                <span>Deal category</span>
+                <select id="dealCategory">
+                  <option value="all" selected>All deals</option>
+                  <option value="diapers">Diapers</option>
+                  <option value="health">Health & nutrition</option>
+                  <option value="gear">Gear</option>
+                  <option value="finance">Finance</option>
+                  <option value="services">Services</option>
+                </select>
+              </label>
             </div>
             <div id="dealsList" class="deals-grid"></div>
           </section>
