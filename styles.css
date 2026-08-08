@@ -1,0 +1,280 @@
+:root {
+  --bg: #f8fbff;
+  --panel: #ffffff;
+  --text: #10192a;
+  --subtle: #4f5f76;
+  --line: #dde5f0;
+  --ink: #1d3557;
+  --teal: #0f9d93;
+  --teal-soft: #e6f7f5;
+  --amber: #ff8f3d;
+  --shadow: 0 14px 35px rgba(18, 39, 68, 0.1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: 'Nunito', 'Arial', sans-serif; color: var(--text); background: var(--bg); }
+body {
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 20%, #dff3ff 0, transparent 35%),
+    radial-gradient(circle at 80% 0, #e8ecff 0, transparent 30%),
+    radial-gradient(circle at 80% 95%, #dbffed 0, transparent 25%);
+  opacity: 0.34;
+  z-index: -2;
+}
+
+.shell {
+  width: min(1120px, 94vw);
+  margin: 24px auto 50px;
+}
+
+.topbar {
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, #ffffff, #f4f8ff 40%, #edf6ff);
+  padding: 26px;
+  box-shadow: var(--shadow);
+}
+
+h1, h2, h3, strong {
+  margin: 0;
+  color: var(--ink);
+  font-family: 'Space Grotesk', 'Trebuchet MS', sans-serif;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--teal);
+  font-size: 12px;
+  margin: 0 0 12px;
+  font-weight: 800;
+}
+
+.subtitle { color: var(--subtle); margin: 8px 0 16px; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips span {
+  display: inline-flex;
+  align-items: center;
+  border: 1px dashed #98a7be;
+  color: #234;
+  border-radius: 999px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.card {
+  background: var(--panel);
+  margin-top: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: 20px;
+  box-shadow: 0 12px 30px rgba(16, 25, 42, 0.06);
+}
+
+.grid-form {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--subtle);
+}
+
+input, select, button {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 12px;
+  font: inherit;
+}
+
+input, select { background: #f9fbff; }
+
+button {
+  background: linear-gradient(120deg, #0f9d93, #1fa5d6);
+  color: #fff;
+  border: none;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+button:hover { filter: brightness(1.06); }
+button:active { transform: translateY(1px); }
+button.ghost { background: #fff; border: 1px solid var(--line); color: #163255; }
+
+.helper { margin: 8px 0 0; color: #1f3b63; font-size: 13px; min-height: 18px; }
+
+.hidden { display: none; }
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.toolbar-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.metrics {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  margin: 14px 0;
+}
+.metrics article {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #f7fbff;
+}
+.metrics h3 { margin-top: 8px; font-size: 30px; }
+.metrics p { margin: 0; color: #5d6f86; }
+
+.filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 6px 0 14px;
+}
+.filters > * { min-width: 180px; flex: 1; }
+
+.benefit-list, .deals-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.item {
+  border-radius: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(16, 25, 42, 0.05);
+  display: grid;
+  gap: 8px;
+  transform-origin: top;
+  animation: drop-in 420ms ease both;
+}
+
+.item.federal { border-left: 5px solid #2563eb; }
+.item.state { border-left: 5px solid #f59e0b; }
+.item.deals { border-left: 5px solid #14b8a6; }
+.item.concierge { border-left: 5px solid #ef4444; }
+
+.item h3 { font-size: 18px; }
+.item .meta { color: #5d718a; font-size: 14px; }
+.item .value { font-size: 22px; font-weight: 800; color: var(--ink); }
+.item .cta {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 6px;
+  color: #1464d6;
+  text-decoration: none;
+  font-weight: 800;
+}
+
+.done-row { display: flex; gap: 8px; align-items: center; color: #26456b; }
+
+.timeline { display: grid; gap: 10px; }
+.timeline .step {
+  border: 1px dashed #bfd3f1;
+  background: #f2f8ff;
+  border-radius: 14px;
+  padding: 12px;
+}
+.timeline .step h4 { margin: 0; }
+.timeline .step p { margin: 8px 0 0; }
+
+.deals-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.deal {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #dbe6f3;
+  background: #fff;
+  min-height: 130px;
+}
+.deal h3 { font-size: 16px; }
+.deal .kind { color: #5f6f86; font-size: 13px; }
+
+.split {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.tiers { display: grid; gap: 12px; }
+.tiers > div {
+  border: 1px solid #dbe6f3;
+  border-radius: 12px;
+  padding: 12px;
+  background: #f8fbff;
+}
+.tiers ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #4d5f77;
+}
+.tiers p { color: #0f9d93; font-size: 24px; margin: 8px 0; font-weight: 800; }
+
+.muted { color: #5f6f86; }
+
+.fade-up {
+  opacity: 0;
+  animation: fade-in 0.6s ease forwards;
+}
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+
+@media (max-width: 700px) {
+  .toolbar-actions { width: 100%; }
+  .toolbar-actions button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .item {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes drop-in {
+  from { transform: translateY(10px) scale(0.99); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@media print {
+  .toolbar-actions, button { display: none !important; }
+  .grain, body::before { display: none; }
+}

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Baby Benefits App - centralized money-saving benefits, deals, and concierge prompts for new parents." />
+    <title>Baby Benefits App | Save Parents Money from Day One</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="grain"></div>
+    <div class="shell">
+      <header class="topbar fade-up">
+        <p class="eyebrow">IDEABROWSER BRIEF 2026-08-07</p>
+        <h1>Baby Benefits App</h1>
+        <p class="subtitle">One place for every parent benefit, discount, and next-step concierge moment.</p>
+        <div class="chips">
+          <span>Due Date + ZIP</span>
+          <span>Deadline-aware plan</span>
+          <span>Money + Time savings</span>
+          <span>18-month + 18-year path</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="card fade-up delay-1">
+          <h2>1) Build your parent map</h2>
+          <p class="muted">Answer once. We calculate what you may qualify for today, plus what to do next week, next month, and next year.</p>
+          <form id="onboardingForm" class="grid-form">
+            <label>
+              <span>Expected due date</span>
+              <input id="dueDate" type="date" required />
+            </label>
+            <label>
+              <span>ZIP code</span>
+              <input id="zip" type="text" inputmode="numeric" maxlength="10" placeholder="94107" required />
+            </label>
+            <label>
+              <span>Household income (annual, USD)</span>
+              <select id="income">
+                <option value="35000">Up to $35k</option>
+                <option value="65000" selected>$35k - $75k</option>
+                <option value="120000">$75k - $150k</option>
+                <option value="220000">$150k+</option>
+              </select>
+            </label>
+            <label>
+              <span>Household size</span>
+              <select id="household">
+                <option value="2" selected>2 adults + 1 baby</option>
+                <option value="3">3+</option>
+                <option value="1">1 adult</option>
+              </select>
+            </label>
+            <label>
+              <span>Preferred language</span>
+              <select id="language">
+                <option value="en" selected>English</option>
+                <option value="es">Español</option>
+                <option value="zh">中文</option>
+              </select>
+            </label>
+            <button type="submit">Generate my benefit plan</button>
+          </form>
+          <p id="zipStateLabel" class="helper"></p>
+        </section>
+
+        <section id="resultSection" class="hidden">
+          <div class="toolbar fade-up delay-2">
+            <div>
+              <h2 id="welcomeTitle">Your first-pass map</h2>
+              <p class="muted">Based on your inputs, here are items you can act on now and within the next 18 months.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="saveChecklist">Save checklist</button>
+              <button id="reset" class="ghost">Start over</button>
+              <button id="printReport" class="ghost">Export plan</button>
+            </div>
+          </div>
+
+          <section class="metrics fade-up delay-2">
+            <article>
+              <p>Potential value unlocked</p>
+              <h3 id="totalPotential">$0</h3>
+            </article>
+            <article>
+              <p>Claimed & tracked</p>
+              <h3 id="totalClaimed">$0</h3>
+            </article>
+            <article>
+              <p>Active benefits</p>
+              <h3 id="activeCount">0</h3>
+            </article>
+          </section>
+
+          <section class="filters fade-up delay-3">
+            <label>
+              <span>Filter items</span>
+              <input id="filterText" type="search" placeholder="Search for WIC, bonus, discount..." />
+            </label>
+            <label>
+              <span>Category</span>
+              <select id="filterCategory">
+                <option value="all" selected>All</option>
+                <option value="federal">Federal</option>
+                <option value="state">State / local</option>
+                <option value="deals">Deals</option>
+                <option value="concierge">Concierge</option>
+              </select>
+            </label>
+          </section>
+
+          <section id="benefitList" class="benefit-list"></section>
+
+          <section class="card fade-up delay-3">
+            <h2>2) Concierge and trust sequence</h2>
+            <p class="muted">The first 18 months are expensive and chaotic. We keep the next step in front of you with deadlines, not noise.</p>
+            <div id="timeline" class="timeline"></div>
+          </section>
+
+          <section class="card fade-up delay-4">
+            <h2>3) Deals and recurring savings</h2>
+            <p class="muted">National + state deals are merged into one list so you can apply once and save fast.</p>
+
+            <div class="filters">
+              <input id="dealSearch" type="search" placeholder="Search deal name or brand" />
+              <select id="dealCategory">
+                <option value="all" selected>All deals</option>
+                <option value="diapers">Diapers</option>
+                <option value="health">Health & nutrition</option>
+                <option value="gear">Gear</option>
+                <option value="finance">Finance</option>
+                <option value="services">Services</option>
+              </select>
+            </div>
+            <div id="dealsList" class="deals-grid"></div>
+          </section>
+
+          <section class="card split fade-up delay-4">
+            <article>
+              <h2>4) Membership model</h2>
+              <p class="muted">Free tier gives a full map. Paid tier gives concierge check-ins and brand partnerships.</p>
+              <div class="tiers">
+                <div>
+                  <strong>Starter</strong>
+                  <p>$0/mo</p>
+                  <ul>
+                    <li>Benefits map</li>
+                    <li>Deadline reminders</li>
+                    <li>Deal board + CTA links</li>
+                  </ul>
+                </div>
+                <div>
+                  <strong>Family + Concierge</strong>
+                  <p>$14.99/mo · $79.99/yr</p>
+                  <ul>
+                    <li>6-week, 6-month, 12-month coach calls</li>
+                    <li>Document upload and review</li>
+                    <li>Partner discounts auto-match</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+            <article>
+              <h2>5) Data confidence</h2>
+              <p class="muted">This is an indicative map, not a legal or tax ruling. Public sources change frequently.</p>
+              <ul>
+                <li>Sources include federal .gov pages, state portals, and verified public provider pages.</li>
+                <li>Deadlines and amounts update based on due date + state rules.</li>
+                <li>Every click can include your current provider URL for faster action.</li>
+              </ul>
+            </article>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
